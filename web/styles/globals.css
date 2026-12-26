@@ -1,0 +1,280 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Black and orange. Orange marks what to act on, what the mentor does, and what is
+     solved. Green and red are kept for test results; they were chosen to stay apart from
+     the orange, also for colour-blind readers. */
+  --voice: #ff7a1a;
+  --voice-foreground: #0a0a0a;
+  --voice-quiet: #3d1c00;
+  --voice-ink: #a84300;
+  --solved: #e85d00;
+  --pass: #0c8152;
+  --pass-wash: #dff4e9;
+  --fail: #980f42;
+  --fail-wash: #fbe4ec;
+
+  --background: #f6f4f2;
+  --foreground: #12100e;
+  --card: #ffffff;
+  --card-foreground: #12100e;
+  --primary: var(--voice);
+  --primary-foreground: var(--voice-foreground);
+  --secondary: #e9e5e1;
+  --secondary-foreground: #12100e;
+  --muted: #e9e5e1;
+  --muted-foreground: #625c55;
+  --accent: #e9e5e1;
+  --accent-foreground: #12100e;
+  --destructive: #980f42;
+  --border: #ddd8d3;
+  --input: #c9c2bb;
+  --ring: #e85d00;
+}
+
+.dark {
+  --voice-ink: #ff9a4d;
+  --solved: #ff7a1a;
+  --pass: #6fe3b0;
+  --pass-wash: #0d2a1c;
+  --fail: #f03a6c;
+  --fail-wash: #2c0c18;
+
+  --background: #0a0a0a;
+  --foreground: #f5f2ee;
+  --card: #141414;
+  --card-foreground: #f5f2ee;
+  --secondary: #252422;
+  --secondary-foreground: #f5f2ee;
+  --muted: #252422;
+  --muted-foreground: #a8a29b;
+  --accent: #302e2c;
+  --accent-foreground: #f5f2ee;
+  --destructive: #f03a6c;
+  --border: #2a2826;
+  --input: #403d39;
+  --ring: #ff9a4d;
+}
+
+@theme inline {
+  --font-display:
+    var(--font-bricolage), var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    var(--font-public-sans), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-mono:
+    var(--font-commit-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    'Liberation Mono', 'Courier New', monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-voice: var(--voice);
+  --color-voice-foreground: var(--voice-foreground);
+  --color-voice-quiet: var(--voice-quiet);
+  --color-voice-ink: var(--voice-ink);
+  --color-solved: var(--solved);
+  --color-pass: var(--pass);
+  --color-pass-wash: var(--pass-wash);
+  --color-fail: var(--fail);
+  --color-fail-wash: var(--fail-wash);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: var(--voice);
+    color: var(--voice-foreground);
+  }
+}
+
+/* Clerk's sign-in form and account menu follow our theme. */
+:root {
+  --clerk-color-primary: var(--voice);
+  --clerk-color-primary-foreground: var(--voice-foreground);
+  --clerk-color-background: var(--card);
+  --clerk-color-foreground: var(--card-foreground);
+  --clerk-color-muted: var(--muted);
+  --clerk-color-muted-foreground: var(--muted-foreground);
+  --clerk-color-input: var(--card);
+  --clerk-color-input-foreground: var(--card-foreground);
+  --clerk-color-neutral: var(--foreground);
+  --clerk-color-border: var(--input);
+  --clerk-color-danger: var(--fail);
+  --clerk-color-success: var(--pass);
+  --clerk-font-family: var(--font-public-sans), system-ui, sans-serif;
+}
+
+/* Mentor editor marks */
+.mentor-ghost-text,
+.mentor-ghost-zone {
+  color: color-mix(in srgb, var(--voice-ink) 85%, transparent) !important;
+  font-style: italic;
+}
+.mentor-ghost-line {
+  background: color-mix(in srgb, var(--voice) 10%, transparent);
+}
+.mentor-ghost-zone {
+  font-family: var(--font-commit-mono), ui-monospace, monospace;
+  font-size: 15px;
+  line-height: inherit;
+  padding-left: 0;
+  white-space: pre;
+  background: color-mix(in srgb, var(--voice) 10%, transparent);
+}
+.mentor-ghost-hint {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.mentor-highlight-line {
+  background: color-mix(in srgb, var(--voice) 20%, transparent);
+}
+.mentor-highlight-glyph::before {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 100%;
+  margin-left: 8px;
+  border-radius: 2px;
+  background: var(--voice);
+}
+.mentor-highlight-note {
+  color: var(--voice-ink) !important;
+  font-style: italic;
+}
+
+/* The mentor thinks: its bars take turns. */
+@keyframes voice-bar-turn {
+  50% {
+    transform: scaleY(4);
+  }
+}
+.voice-bar-turn {
+  transform-origin: bottom;
+  animation: voice-bar-turn 900ms ease-in-out infinite;
+}
+
+/* The landing page. Everything is in place without these animations: a browser that doesn't
+   know them, or a visitor who wants less motion, sees the end state. */
+
+/* A hint arriving. */
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+/* The mentor's voice as the edge of a section. Only `transform` changes, so the graphics card
+   does the work, and the browser skips the bars while they are off the screen. */
+@keyframes voice-edge {
+  from {
+    transform: scaleY(0.35);
+  }
+}
+.voice-edge {
+  content-visibility: auto;
+}
+/* Words as they are spoken, and a line as it is typed. */
+@keyframes spoken-word {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes typed-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+/* A bar and the number on top of it come up together. */
+@keyframes rise {
+  from {
+    transform: translateY(var(--bar));
+  }
+}
+@keyframes grow-right {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hint-in {
+    animation: hint-in 220ms ease-out;
+  }
+  .voice-edge > span {
+    transform-origin: bottom;
+    animation: voice-edge ease-in-out infinite alternate;
+  }
+  .spoken-word {
+    animation: spoken-word 180ms ease-out backwards;
+  }
+  .typed-line {
+    animation: typed-line 900ms steps(42) backwards;
+  }
+  /* Bars that grow while you scroll to them. */
+  @supports (animation-timeline: view()) {
+    .bar-column {
+      view-timeline: --column-in-view;
+      /* Hides what is still below the floor. */
+      overflow: clip;
+    }
+    .bar-column > * {
+      animation: rise ease-out both;
+      animation-timeline: --column-in-view;
+      animation-range: entry calc(35% + var(--turn) * 8%) cover calc(34% + var(--turn) * 5%);
+    }
+    .grow-right {
+      animation: grow-right linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 40%;
+    }
+  }
+}
+
+/* Answers slide open where the browser can animate to a height of its own. */
+@supports (interpolate-size: allow-keywords) {
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .faq::details-content {
+    block-size: 0;
+    overflow: hidden;
+  }
+  .faq[open]::details-content {
+    block-size: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .faq::details-content {
+      transition:
+        block-size 260ms ease-out,
+        content-visibility 260ms allow-discrete;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-bar-turn {
+    animation: none;
+  }
+}

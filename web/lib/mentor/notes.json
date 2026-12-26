@@ -1,0 +1,427 @@
+{
+  "fizz-buzz": {
+    "insight": "Check for a multiple of 15 before 3 and 5, or build the word piece by piece and fall back to the number when it is empty.",
+    "pitfalls": [
+      "Checking 3 or 5 before both, so FizzBuzz never appears",
+      "Returning numbers instead of strings",
+      "Counting from 0 instead of 1",
+      "Printing instead of returning the list"
+    ],
+    "hints": [
+      "What should happen at fifteen, and which of your conditions would catch it first?",
+      "The remainder operator tells you if a number divides evenly. Which order of checks is safe?",
+      "Loop from one to n, start with an empty word, add Fizz and Buzz where they fit, and use the number if the word is still empty."
+    ],
+    "optimal": "O(n) time, O(n) for the output."
+  },
+  "contains-duplicate": {
+    "insight": "Walk once and remember every number in a set. A number that is already in the set is a duplicate. Comparing the set's size with the list's length does the same.",
+    "pitfalls": [
+      "Two loops give O(n squared); fine as a first step but ask if they can do better",
+      "Searching with includes inside a loop is a hidden second loop",
+      "Returning false too early, inside the loop"
+    ],
+    "hints": [
+      "When you look at a number, what would you need to know about the ones before it?",
+      "Which collection can tell you straight away if it already holds something?",
+      "Go through the list once; if the set already has the number return true, otherwise add it; after the loop return false."
+    ],
+    "optimal": "O(n) time, O(n) space with a set. Sorting first gives O(n log n) time with less memory."
+  },
+  "two-sum": {
+    "insight": "For each number, the partner you need is target minus that number. Remember numbers you've already seen in a hash map from value to index, and check for the partner before inserting the current number.",
+    "pitfalls": [
+      "Nested loops give O(n squared); fine as a first step but ask if they can do better",
+      "Inserting the current number before checking can pair an element with itself",
+      "Returning values instead of indices"
+    ],
+    "hints": [
+      "If you're looking at the number 2 and the target is 9, what number are you hoping to find?",
+      "What data structure answers 'have I seen this value before?' in constant time?",
+      "Walk the array once; for each number compute the complement, look it up, otherwise store the number with its index."
+    ],
+    "optimal": "O(n) time, O(n) space with a hash map."
+  },
+  "valid-palindrome": {
+    "insight": "Either clean the string and compare it with its reverse, or walk two pointers inwards and skip the characters that don't count.",
+    "pitfalls": [
+      "Forgetting to make the case equal",
+      "Removing the digits too, for example '0P'",
+      "Letting a pointer run past the end while it skips symbols"
+    ],
+    "hints": [
+      "Which characters should you ignore before you compare anything?",
+      "If you put one finger at each end, what do you compare, and when do you move a finger?",
+      "Lower-case the string, drop everything that isn't a letter or digit, then compare characters from both ends until they meet."
+    ],
+    "optimal": "O(n) time. O(1) extra space with two pointers."
+  },
+  "valid-anagram": {
+    "insight": "If the lengths differ the answer is false. Otherwise count the letters of s, and count down with t; a letter that runs out means false.",
+    "pitfalls": [
+      "Only checking that the same letters appear, not how often, for example 'aacc' and 'ccac'",
+      "Forgetting that t may be longer than s",
+      "Comparing two arrays with triple equals, which compares references"
+    ],
+    "hints": [
+      "Is it enough that both words have the same letters?",
+      "What could you keep for each letter while you walk through the first word?",
+      "Count each letter of the first word in a map, subtract for the second word, and stop when a count would go below zero."
+    ],
+    "optimal": "O(n) time, O(1) space for 26 letters. Sorting both is O(n log n)."
+  },
+  "move-zeroes": {
+    "insight": "Keep a pointer to the next place for a non-zero number. Walk the list; whenever a number isn't zero, swap it into that place and move the pointer.",
+    "pitfalls": [
+      "Sorting changes the order of the other numbers",
+      "Removing items while looping over the same list skips some of them",
+      "Forgetting to return the list"
+    ],
+    "hints": [
+      "If you only wrote down the numbers that aren't zero, what would be left to add?",
+      "Could you write them into the front of the same list? What must you remember for that?",
+      "Walk once with a pointer for the next free place; put each non-zero number there, then fill the rest with zeroes."
+    ],
+    "optimal": "O(n) time, O(1) extra space."
+  },
+  "best-time-stock": {
+    "insight": "Sweep left to right keeping the lowest price seen so far; at each day the best sale is today's price minus that minimum.",
+    "pitfalls": [
+      "Using the global minimum and maximum ignores that you must buy before you sell",
+      "Starting max profit at a negative value instead of 0"
+    ],
+    "hints": [
+      "If you sell today, which earlier day would you have wanted to buy on?",
+      "Can you keep that best buying price as you walk forward, instead of looking back each time?",
+      "Track minPrice and maxProfit in one pass; update minPrice first or profit first, and think about which order is correct."
+    ],
+    "optimal": "O(n) time, O(1) space."
+  },
+  "valid-parentheses": {
+    "insight": "The most recent unmatched opener must be closed first: last in, first out, so use a stack. Push openers; on a closer, the top of the stack must be its matching opener.",
+    "pitfalls": [
+      "Only counting brackets misses order, like '([)]'",
+      "Forgetting to check the stack is empty at the end, like '(('",
+      "Popping from an empty stack on a leading closer"
+    ],
+    "hints": [
+      "When you see a closing bracket, which opening bracket must it match: the first one or the most recent one?",
+      "Which data structure gives you the most recent item first?",
+      "Push openers; on a closer, pop and compare with a map of closer to opener; at the end the stack must be empty."
+    ],
+    "optimal": "O(n) time, O(n) space with a stack."
+  },
+  "binary-search": {
+    "insight": "Look at the middle. If it is too small the target can only be on the right, otherwise only on the left. Halve the range until it is empty.",
+    "pitfalls": [
+      "Using less than instead of less than or equal in the loop, which misses the last place",
+      "Moving a border to the middle instead of past it, which never ends",
+      "A middle that isn't a whole number"
+    ],
+    "hints": [
+      "If the middle number is too small, which half can you forget?",
+      "Which two values describe the part of the list where the target can still be?",
+      "Keep a low and a high index; while low isn't past high, look at the middle and move one border just past it."
+    ],
+    "optimal": "O(log n) time, O(1) space: about 20 steps for a million numbers."
+  },
+  "climbing-stairs": {
+    "insight": "To stand on step n your last move came from step n minus 1 or n minus 2, so ways(n) = ways(n-1) + ways(n-2). That is Fibonacci; keep two variables.",
+    "pitfalls": [
+      "Plain recursion without memo is exponential and times out at n = 45",
+      "Off-by-one base cases: ways(1) = 1, ways(2) = 2"
+    ],
+    "hints": [
+      "Think about your very last move onto step n. Where could you have been standing just before?",
+      "So how does the answer for n relate to the answers for smaller steps?",
+      "Build it bottom up from the base cases, keeping only the previous two answers."
+    ],
+    "optimal": "O(n) time, O(1) space."
+  },
+  "maximum-subarray": {
+    "insight": "Kadane's algorithm: the best sum that ends here is this number alone, or this number plus the best sum that ended just before. Keep the best of all of these.",
+    "pitfalls": [
+      "Starting the best at 0 fails when every number is negative",
+      "Resetting to 0 instead of comparing with the number itself",
+      "Trying every start and end is O(n squared) or worse"
+    ],
+    "hints": [
+      "When is it a bad idea to carry on with the sum you have so far?",
+      "Suppose you know the best sum that ends at the previous number. How do you get the one that ends here?",
+      "Walk once; the sum here is the larger of the number and the number plus the sum before; keep the largest you have seen."
+    ],
+    "optimal": "O(n) time, O(1) space."
+  },
+  "product-except-self": {
+    "insight": "The answer is the product of everything on the left times the product of everything on the right. One walk from the left and one from the right fill both in.",
+    "pitfalls": [
+      "Dividing the total breaks when there is a zero, and isn't allowed",
+      "Multiplying again for each position is O(n squared)",
+      "Including the number itself in its left or right product"
+    ],
+    "hints": [
+      "For one position, which two groups of numbers do you multiply?",
+      "Could you prepare the products of everything to the left of each position in one walk?",
+      "First walk from the left and store the running product before each position; then walk from the right and multiply by the running product after it."
+    ],
+    "optimal": "O(n) time, O(1) extra space besides the answer."
+  },
+  "group-anagrams": {
+    "insight": "All anagrams share one key: their sorted letters, or their letter counts. Use a map from that key to the list of words.",
+    "pitfalls": [
+      "Comparing every word with every other word is slow",
+      "Using a set of letters as the key mixes up words such as 'aab' and 'abb'",
+      "Using an array as a map key: two equal arrays are different keys"
+    ],
+    "hints": [
+      "What do 'eat', 'tea' and 'ate' have in common that you could write down?",
+      "If anagrams gave you the same text, which data structure could collect them?",
+      "For each word make a key from its sorted letters, and push the word into the map entry of that key; return the map's values."
+    ],
+    "optimal": "O(n times k log k) for n words of k letters; O(n times k) with letter counts as the key."
+  },
+  "longest-substring": {
+    "insight": "Sliding window: expand the right edge; when the new character is already inside the window, move the left edge just past its previous occurrence. A map from character to last index lets the left edge jump.",
+    "pitfalls": [
+      "Moving the left edge backwards, for example on 'abba'; use max(left, lastIndex + 1)",
+      "Checking every substring is O(n cubed)",
+      "Forgetting the empty string returns 0"
+    ],
+    "hints": [
+      "If 'abc' has no repeats and the next letter is 'a', do you really need to restart from scratch?",
+      "Picture a window with a left and a right edge. Which edge moves when you see a duplicate?",
+      "Keep a map of each character's last index; when you see a repeat inside the window, jump left to one past it, then update the best length."
+    ],
+    "optimal": "O(n) time, O(alphabet) space."
+  },
+  "merge-intervals": {
+    "insight": "Sort by start. Then any overlap can only be with the last merged interval: if the current start is at most the last end, extend the end to the max; otherwise start a new interval.",
+    "pitfalls": [
+      "Not sorting first",
+      "Using the current end instead of the max end, for example [1,4] and [2,3]",
+      "Using strict less than, so touching intervals don't merge"
+    ],
+    "hints": [
+      "Would this be easier if the intervals arrived in some particular order?",
+      "After sorting by start, which previous interval could the current one possibly overlap with?",
+      "Keep a result list; compare each interval with the last one in the result, then either extend its end with max or push a new interval."
+    ],
+    "optimal": "O(n log n) for the sort, O(n) output."
+  },
+  "container-most-water": {
+    "insight": "Start with the two outer walls. The lower one limits the water, so moving the higher one can never help: always move the lower one inwards.",
+    "pitfalls": [
+      "Trying all pairs is O(n squared) and too slow for the big test",
+      "Using the higher wall instead of the lower one",
+      "Counting the walls instead of the distance between them"
+    ],
+    "hints": [
+      "What limits the water between two walls?",
+      "If you start with the widest pair, which of the two walls could you give up without losing anything?",
+      "Put a pointer at each end, measure, then move the pointer at the lower wall inwards, until they meet."
+    ],
+    "optimal": "O(n) time, O(1) space."
+  },
+  "three-sum": {
+    "insight": "Sort. Fix the first number, then find the other two with two pointers in the rest. Skip equal numbers so that no group appears twice.",
+    "pitfalls": [
+      "Returning the same values several times, for example with many zeroes",
+      "Three loops are O(n cubed)",
+      "After a match, moving only one pointer or not skipping equal numbers",
+      "The sort function without a comparer sorts numbers as text"
+    ],
+    "hints": [
+      "If you fix one number, what does the problem become for the other two?",
+      "How would sorting help you find the pair, and also avoid repeats?",
+      "Sort; for each first number use a left and a right pointer; move left if the sum is too small, right if it's too big; skip equal neighbours."
+    ],
+    "optimal": "O(n squared) time, O(1) extra space besides sorting."
+  },
+  "top-k-frequent": {
+    "insight": "Count with a map. A number can appear at most n times, so put the numbers into buckets by count and read the buckets from the top.",
+    "pitfalls": [
+      "Returning the largest numbers instead of the most frequent ones",
+      "Object keys turn numbers into strings",
+      "Sorting the whole list by count works, but isn't the fastest"
+    ],
+    "hints": [
+      "What do you need to know about each number before you can choose?",
+      "Once you have the counts, how large can a count be at most?",
+      "Count with a map, make a list of buckets where index means count, then collect numbers from the last bucket backwards until you have k."
+    ],
+    "optimal": "O(n) time and space with buckets; O(n log n) with sorting."
+  },
+  "number-of-islands": {
+    "insight": "Scan the grid. Every land cell you haven't visited starts a new island: count it, then visit everything connected to it so it isn't counted again.",
+    "pitfalls": [
+      "Counting diagonal neighbours as connected",
+      "Not marking a cell as visited, which never ends",
+      "Looking outside the grid without a check",
+      "Marking a cell too late, so it is added many times"
+    ],
+    "hints": [
+      "When you find a piece of land, how do you avoid counting the same island again?",
+      "What could you do with all the land that is connected to this piece, before you go on?",
+      "Loop over the cells; on unvisited land add one to the count, then use a stack or recursion to mark every connected land cell."
+    ],
+    "optimal": "O(rows times columns) time and space."
+  },
+  "coin-change": {
+    "insight": "The best for an amount is one more than the best for the amount minus some coin. Build the answers up from zero.",
+    "pitfalls": [
+      "Taking the biggest coin first is wrong, for example 1, 3, 4 and the amount 6",
+      "Plain recursion solves the same amounts again and again and is too slow",
+      "Forgetting -1 when it can't be done, or 0 for the amount 0"
+    ],
+    "hints": [
+      "Suppose the last coin you add is a two. What was the amount before it?",
+      "If you knew the best answer for every smaller amount, how would you get this one?",
+      "Make a list with the best count for each amount from zero up; for each amount try every coin that fits and take the smallest count plus one."
+    ],
+    "optimal": "O(amount times coins) time, O(amount) space."
+  },
+  "trapping-rain-water": {
+    "insight": "Above a bar the water reaches the lower of the highest bar on its left and the highest on its right. With two pointers, the side with the lower wall is already decided, so it can be settled and moved.",
+    "pitfalls": [
+      "Looking only at the direct neighbours",
+      "Searching both sides again for each bar is O(n squared) and too slow for the big test",
+      "Adding a negative amount when the bar is higher than the walls",
+      "Water can't stay at the two ends"
+    ],
+    "hints": [
+      "Think about one single bar. What decides how high the water above it can get?",
+      "You need the highest wall on each side of every bar. Could you prepare those, or keep them while you walk?",
+      "Put a pointer at each end and keep the highest wall seen from each side; handle the lower side, add its highest wall minus the bar, and move inwards."
+    ],
+    "optimal": "O(n) time, O(1) space with two pointers; O(n) space with two prepared lists."
+  },
+  "sliding-window-maximum": {
+    "insight": "Keep a queue of positions whose numbers go down. A new number removes all smaller ones from the back, because they can never be the largest again. The front is always the maximum.",
+    "pitfalls": [
+      "Searching each window again is O(n times k) and too slow for the big test",
+      "Storing the numbers instead of their positions, so you can't tell when one leaves the window",
+      "Using shift on a long array can be slow: keep a head index instead"
+    ],
+    "hints": [
+      "When a big number enters the window, which numbers before it still matter?",
+      "What if you kept only the candidates that could still become the maximum, in order?",
+      "Keep positions in a queue with falling values; remove smaller ones from the back, remove the front when it leaves the window, and read the maximum from the front."
+    ],
+    "optimal": "O(n) time, O(k) space: each number enters and leaves the queue once."
+  },
+  "largest-rectangle": {
+    "insight": "The best rectangle is as high as one of its bars. For each bar find the first lower bar on each side. A stack of rising bars finds both in one walk: when a lower bar comes, the taller ones are finished.",
+    "pitfalls": [
+      "Spreading out from each bar is O(n squared) and too slow for the big test",
+      "Forgetting the bars that are still on the stack at the end",
+      "A wrong width after popping: it reaches back to the bar that is now on top of the stack"
+    ],
+    "hints": [
+      "If the rectangle is exactly as high as one bar, how far can it reach to the left and right?",
+      "Which bars are you still waiting for an answer for, when the heights keep rising?",
+      "Keep a stack of positions with rising heights; when a lower bar comes, pop the taller ones and work out their area between the new bar and the one below on the stack; add a bar of height zero at the end."
+    ],
+    "optimal": "O(n) time, O(n) space."
+  },
+  "longest-valid-parentheses": {
+    "insight": "Keep a stack of positions, starting with minus one as the last place where nothing valid can cross. After closing a bracket, the length is the current position minus the top of the stack.",
+    "pitfalls": [
+      "Counting all matched pairs, although they aren't next to each other, for example '()(()'",
+      "Starting without a base position, which gives lengths that are off by one",
+      "Checking every part of the string is far too slow for the big test"
+    ],
+    "hints": [
+      "In '()(()', which brackets stay without a partner, and what do they do to the string?",
+      "What if you kept positions on the stack instead of brackets?",
+      "Push positions of opening brackets; on a closing one pop; if the stack is empty push this position as the new base, otherwise the length is this position minus the top."
+    ],
+    "optimal": "O(n) time, O(n) space; O(1) space with two counters and a walk from each side."
+  },
+  "minimum-window": {
+    "insight": "Grow the window on the right until it has everything, then shrink it on the left while it still does. Count what is needed, and how many characters are still missing.",
+    "pitfalls": [
+      "Ignoring how often a character is needed, for example t is 'aa'",
+      "Comparing complete counts at each step is slow",
+      "Saving the window after shrinking too far",
+      "Counting an extra character as progress"
+    ],
+    "hints": [
+      "Once a window has everything, what can you try to do with its left end?",
+      "How could a single number tell you if the window is complete?",
+      "Count the characters you need; move the right end and lower the number that is missing; while nothing is missing, save the window if it's shorter and move the left end."
+    ],
+    "optimal": "O(n) time, O(alphabet) space."
+  },
+  "first-missing-positive": {
+    "insight": "The answer is between 1 and n plus 1. So use the list itself: put each number x between 1 and n into place x minus 1 by swapping. The first place with the wrong number gives the answer.",
+    "pitfalls": [
+      "Sorting is O(n log n)",
+      "Repeated numbers make a swap loop never end, unless you check that the target place is already right",
+      "Forgetting the answer n plus 1 when all numbers are there"
+    ],
+    "hints": [
+      "With five numbers in the list, what is the largest answer you could ever get?",
+      "If every number between one and n had its own place, where would the number three belong?",
+      "Swap each number that fits into its own place until that place is right; then walk once and return the first place that holds the wrong number."
+    ],
+    "optimal": "O(n) time, O(1) extra space. A set gives O(n) space."
+  },
+  "edit-distance": {
+    "insight": "Compare the ends of both words. Equal characters cost nothing. Otherwise it is one more than the best of three smaller problems: replace, remove or add. Fill a table for all beginnings of the words.",
+    "pitfalls": [
+      "Only comparing the same positions misses added and removed characters",
+      "Plain recursion solves the same parts again and again and is far too slow",
+      "Forgetting the first row and column, where one word is empty"
+    ],
+    "hints": [
+      "If both words end with the same letter, does that letter matter?",
+      "If the last letters differ, which three things could you do, and what is left to solve after each?",
+      "Make a table where each cell is the answer for the first i letters of one word and the first j of the other; fill it from the empty words up."
+    ],
+    "optimal": "O(n times m) time, O(min of n and m) space with one row."
+  },
+  "n-queens": {
+    "insight": "Place one queen per row and go back when none fits. On one diagonal row minus column is the same everywhere, and on the other row plus column, so three sets tell you at once if a square is free.",
+    "pitfalls": [
+      "Forgetting one of the two diagonals",
+      "Not undoing a placement before the next try",
+      "Checking the whole board for every square is slow",
+      "Counting unfinished boards"
+    ],
+    "hints": [
+      "How many queens can there be in one row? What does that say about how to search?",
+      "What is the same for all squares on one diagonal?",
+      "Go row by row; for each column that isn't attacked, remember the column and both diagonals, solve the next row, then forget them again; count when you pass the last row."
+    ],
+    "optimal": "About n factorial time, O(n) space."
+  },
+  "word-ladder": {
+    "insight": "Words are points, and two words that differ in one letter are connected. The shortest way is a breadth-first search: all words one step away, then two, and so on.",
+    "pitfalls": [
+      "Counting steps instead of words, which is one too few",
+      "Depth-first search finds a way, but not the shortest",
+      "Not removing visited words, which goes round in circles",
+      "Not returning 0 when the end word isn't in the list"
+    ],
+    "hints": [
+      "From 'hit', which words can you reach in a single step?",
+      "If you explore everything one step away before anything two steps away, what do you know when you first meet the end word?",
+      "Keep the words of the current level; find all unvisited words one letter away, mark them, and make them the next level; count levels until you reach the end word."
+    ],
+    "optimal": "O(words squared times length) with comparisons; O(words times length times 26) by trying each letter."
+  },
+  "median-two-arrays": {
+    "insight": "Cut both lists so that the left parts together hold half of all numbers. The cut is right when no number on the left is larger than one on the right. Search the cut in the shorter list with binary search.",
+    "pitfalls": [
+      "Forgetting to average the two middle numbers when the total is even",
+      "Sorting numbers without a comparer sorts them as text",
+      "Reading past the end when one list is empty or the cut is at a border"
+    ],
+    "hints": [
+      "If you merged them, which position or positions would you need?",
+      "Do you have to merge everything, or can you stop halfway?",
+      "First solve it by merging up to the middle. For the fast way, choose how many numbers the left half takes from the shorter list, and move that cut with binary search until both sides fit."
+    ],
+    "optimal": "O(log of the shorter length) time, O(1) space; O(n plus m) by merging."
+  }
+}

@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  /// The Clerk user ID. It is also the participant identity in LiveKit rooms.
+  id            String         @id
+  /// Only a verified address is stored.
+  email         String?
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  attempts      Attempt[]
+  voiceSessions VoiceSession[]
+  ledger        CreditEntry[]
+  dailyUses     DailyUse[]
+
+  @@map("users")
+}
+
+/// One student's work on one problem.
+model Attempt {
+  userId     String    @map("user_id")
+  problemId  String    @map("problem_id")
+  code       String
+  /// Result of the last test run. Null until the first run.
+  lastPassed Int?      @map("last_passed")
+  lastTotal  Int?      @map("last_total")
+  /// When all tests first passed. Tests run in the browser, so this can be
+  /// faked: use it to show progress, never to give out credits.
+  solvedAt   DateTime? @map("solved_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, problemId])
+  @@map("attempts")
+}
+
+enum CallEnd {
+  /// The student hung up or left.
+  HUNG_UP
+  /// The balance reached zero.
+  NO_CREDITS
+  /// The student started another call.
+  REPLACED
+  /// The agent couldn't reach our server, or failed.
+  ERROR
+}
+
+/// One call. The row is created when the agent charges the first minute, not when a
+/// token is given out, because most tokens are never used.
+model VoiceSession {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @map("user_id")
+  roomName       String        @unique @map("room_name")
+  startedAt      DateTime      @default(now()) @map("started_at") @db.Timestamptz(3)
+  endedAt        DateTime?     @map("ended_at") @db.Timestamptz(3)
+  endReason      CallEnd?      @map("end_reason")
+  /// Always equal to the number of VOICE_MINUTE entries for this call.
+  minutesCharged Int           @default(0) @map("minutes_charged")
+  user           User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  ledger         CreditEntry[]
+
+  @@index([userId, startedAt])
+  @@map("voice_sessions")
+}
+
+enum CreditReason {
+  SIGNUP_BONUS
+  VOICE_MINUTE
+  ADMIN_GRANT
+  PURCHASE
+}
+
+/// Append-only. The balance is the sum of `change`: there is no stored balance that
+/// could disagree with it. A database trigger refuses updates and deletes, so to
+/// correct a mistake, add a new entry.
+model CreditEntry {
+  id        BigInt        @id @default(autoincrement())
+  userId    String        @map("user_id")
+  /// Minutes added (+) or used (-).
+  change    Int
+  reason    CreditReason
+  sessionId String?       @map("session_id") @db.Uuid
+  /// Names the event, for example "voice:<session>:3", so a retry can't count twice.
+  uniqueKey String        @unique @map("unique_key")
+  note      String?
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  session   VoiceSession? @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("credit_ledger")
+}
+
+enum UseKind {
+  /// A check of the student's own code.
+  REVIEW
+  /// A message to the mentor in the text chat.
+  CHAT
+}
+
+/// Counts what has a daily limit. Neither the code nor the text is stored.
+model DailyUse {
+  id        BigInt   @id @default(autoincrement())
+  userId    String   @map("user_id")
+  kind      UseKind
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind, createdAt])
+  @@map("daily_uses")
+}
