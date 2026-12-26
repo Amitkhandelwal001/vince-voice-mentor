@@ -234,14 +234,6 @@ pnpm credits:grant someone@example.com 30 "Helped with testing"
 
 When a session ends, the agent logs lines that start with `session usage:`. They give the length in minutes and the usage of each model. Multiply by the [LiveKit Inference prices](https://livekit.com/pricing) to get the real cost per minute.
 
-## Deploy
-
-Copy `web/.env.deploy.example` to `web/.env.deploy` and fill in the live settings. `pnpm deploy:check` in `web/` then tells you if they are right, without printing them.
-
-## Change the database
-
-Edit [`web/prisma/schema.prisma`](web/prisma/schema.prisma), then run `pnpm db:migrate --name what-changed` and commit the new folder in `web/prisma/migrations`.
-
 ## Project structure
 
 ```text
