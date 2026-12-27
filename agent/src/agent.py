@@ -53,6 +53,10 @@ TOPIC_EVENT = "mentor.event"
 # The name the mentor uses for itself. Keep in sync with APP_NAME in web/lib/brand.ts.
 MENTOR_NAME = "Vince"
 
+# The web app sends its calls to this name. Two agents with one name share the calls, so give
+# a live agent another name than the one on your own computer.
+AGENT_NAME = os.getenv("AGENT_NAME") or "mentor"
+
 MENTOR_LLM = os.getenv("MENTOR_LLM", "google/gemini-3.5-flash")
 MENTOR_STT = os.getenv("MENTOR_STT", "deepgram/flux-general-multi")
 MENTOR_STT_LANGUAGE = os.getenv("MENTOR_STT_LANGUAGE", "multi")
@@ -371,7 +375,7 @@ class Mentor(Agent):
 server = AgentServer()
 
 
-@server.rtc_session(agent_name="mentor")
+@server.rtc_session(agent_name=AGENT_NAME)
 async def mentor_agent(ctx: JobContext):
     ctx.log_context_fields = {"room": ctx.room.name}
 

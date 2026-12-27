@@ -3,7 +3,10 @@ import { CHAT_MESSAGES_PER_DAY, REVIEWS_PER_DAY, SIGNUP_BONUS } from '@/lib/limi
 import { PROBLEMS } from '@/lib/problems';
 
 const BARS = [
-  { count: SIGNUP_BONUS, what: 'minutes of calls when you sign up' },
+  {
+    count: SIGNUP_BONUS,
+    what: `${SIGNUP_BONUS === 1 ? 'minute' : 'minutes'} of calls when you sign up`,
+  },
   { count: REVIEWS_PER_DAY, what: 'checks of your own code, every day' },
   { count: PROBLEMS.length, what: 'problems to practise on, with tests' },
   { count: CHAT_MESSAGES_PER_DAY, what: 'chat messages a day, once the minutes are gone' },

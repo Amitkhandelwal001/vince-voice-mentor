@@ -9,7 +9,6 @@ const FILE = process.env.ENV_FILE ?? '.env.deploy';
 const NAMES = [
   'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
   'CLERK_SECRET_KEY',
-  'AUTHORIZED_ORIGINS',
   'DATABASE_URL',
   'DATABASE_URL_UNPOOLED',
   'LIVEKIT_URL',
@@ -19,7 +18,8 @@ const NAMES = [
   'AGENT_SHARED_SECRET',
   'OPENAI_API_KEY',
 ];
-for (const name of [...NAMES, 'OPENAI_MODEL']) delete process.env[name];
+const OPTIONAL = ['AUTHORIZED_ORIGINS', 'OPENAI_MODEL'];
+for (const name of [...NAMES, ...OPTIONAL]) delete process.env[name];
 try {
   process.loadEnvFile(FILE);
 } catch {
@@ -54,11 +54,15 @@ await check('Every value is filled in', () => {
   return empty.length > 0 && `empty: ${empty.join(', ')}`;
 });
 
-await check('Clerk keys are for production, and from the same application', async () => {
+const isDemo = env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith('pk_test_');
+if (isDemo) console.log('Development keys of Clerk: fine for a demo with up to 100 users.');
+
+await check('Both Clerk keys are of one kind, and from the same application', async () => {
   const publishable = env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? '';
   const secret = env.CLERK_SECRET_KEY ?? '';
-  if (!publishable.startsWith('pk_live_')) return 'the publishable key must start with pk_live_';
-  if (!secret.startsWith('sk_live_')) return 'the secret key must start with sk_live_';
+  const kind = isDemo ? 'test' : 'live';
+  if (!publishable.startsWith(`pk_${kind}_`)) return 'the publishable key must start with pk_live_';
+  if (!secret.startsWith(`sk_${kind}_`)) return `the secret key must start with sk_${kind}_`;
   const host = Buffer.from(publishable.slice(8), 'base64').toString().replace(/\$$/, '');
   const [own, api] = await Promise.all([
     getJson(`https://${host}/.well-known/jwks.json`),
@@ -70,6 +74,7 @@ await check('Clerk keys are for production, and from the same application', asyn
 });
 
 await check('The site’s address is complete', () => {
+  if (isDemo && !env.AUTHORIZED_ORIGINS) return;
   const bad = (env.AUTHORIZED_ORIGINS ?? '').split(',').filter((origin) => {
     const url = URL.canParse(origin.trim()) ? new URL(origin.trim()) : null;
     return url?.protocol !== 'https:' || url.origin !== origin.trim();

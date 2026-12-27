@@ -30,7 +30,7 @@ There are 30 JavaScript problems: ten easy, ten medium and ten hard. Each has a 
 
 ### No minutes left? Write instead
 
-New users get 2 minutes of calls. After the last one the call turns into a text chat on the same page, with the same rules. Being the teacher doesn't help.
+New users get a minute of calls. After the last one the call turns into a text chat on the same page, with the same rules. Being the teacher doesn't help.
 
 ![The text chat. The student says they are the teacher and want the full solution. Vince says no and asks a question. Then the student asks in Hinglish what to write on line two, and Vince suggests one line in the editor.](docs/images/text-chat.png)
 
@@ -118,7 +118,7 @@ LIVEKIT_API_SECRET=
 | `DATABASE_URL` | Your Postgres address. The example value is for `pnpm db:dev`. |
 | `DATABASE_URL_UNPOOLED` | Only for a hosted database with a connection pooler: the direct address, for creating the tables. |
 | `SHADOW_DATABASE_URL` | Only for `pnpm db:migrate` with the local database. |
-| `AGENT_NAME` | Keep it as `mentor`. |
+| `AGENT_NAME` | Which agent takes the calls. `mentor` unless you give the agent another name in `agent/.env.local`, for example to keep a live one and your own apart. |
 | `AGENT_SHARED_SECRET` | Lets the agent charge minutes. Make one with `openssl rand -hex 32` and put the same value in `agent/.env.local`. |
 | `OPENAI_API_KEY` | For the [text chat](#text-chat). Optional: without it, students without minutes can only code and run tests. The OpenAI account needs API credit, which is separate from a ChatGPT plan. |
 | `OPENAI_MODEL` | Optional. The default is `gpt-6-luna`. |
@@ -233,16 +233,16 @@ pnpm credits:grant someone@example.com 30 "Helped with testing"
 
 ## Limits
 
-The defaults keep a public demo inside LiveKit's free plan, which has $2.50 a month for models. That is about 60 minutes of calls.
+The defaults are for a small public demo: calls and code checks together cost at most about $0.60 of LiveKit's credit in 30 days. The free plan has $2.50 a month for models, which is about 60 minutes of calls.
 
 | | Each person | Everybody together |
 |---|---|---|
-| Calls | 2 minutes, once | 5 minutes in 24 hours, 40 in 30 days |
-| Checks of your own code | 3 in 24 hours | 10 in 24 hours, 100 in 30 days |
+| Calls | 1 minute, once | 2 minutes in 24 hours, 10 in 30 days |
+| Checks of your own code | 3 in 24 hours | 4 in 24 hours, 40 in 30 days |
 | Chat messages | 15 in 24 hours | 300 in 24 hours, 3,000 in 30 days |
 
 - When the minutes for everybody are gone, calls end and the text chat takes over, as for a user without minutes. The next day it opens again.
-- The limits for a person are in [`web/lib/limits.ts`](web/lib/limits.ts), and those for everybody in [`web/lib/site-limits.ts`](web/lib/site-limits.ts). `VOICE_MINUTES_PER_DAY` and `VOICE_MINUTES_PER_MONTH` in the web app's settings change the minutes without a change to the code.
+- The limits for a person are in [`web/lib/limits.ts`](web/lib/limits.ts), and those for everybody in [`web/lib/site-limits.ts`](web/lib/site-limits.ts). `VOICE_MINUTES_PER_DAY`, `VOICE_MINUTES_PER_MONTH`, `CODE_CHECKS_PER_DAY` and `CODE_CHECKS_PER_MONTH` in the web app's settings change them without a change to the code. With 0 minutes, calls are off and everybody gets the text chat.
 - The free plan stops when its credit is used up, and doesn't charge you. For the chat, set a monthly budget in your OpenAI account too.
 
 ## Measure the cost of a session
