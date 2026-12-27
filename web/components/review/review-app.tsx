@@ -3,7 +3,7 @@
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
-import { useAgent, useSessionContext } from '@livekit/components-react';
+import { MentorBridge, useCall } from '@/components/call/call-provider';
 import {
   CodeEditor,
   type Highlight,
@@ -17,7 +17,7 @@ import { BrandMark } from '@/components/site/brand-mark';
 import { Workspace, type WorkspaceView } from '@/components/site/workspace';
 import { Button } from '@/components/ui/button';
 import { useCredits } from '@/hooks/useCredits';
-import { type OwnCode, sendMentorEvent, useMentorBridge } from '@/hooks/useMentorBridge';
+import type { OwnCode } from '@/hooks/useMentorBridge';
 import type { ChatHost } from '@/hooks/useMentorChat';
 import { APP_NAME } from '@/lib/brand';
 import { MAX_REVIEW_CHARS, REVIEWS_PER_DAY } from '@/lib/limits';
@@ -120,10 +120,9 @@ interface ReviewAppProps {
 }
 
 export function ReviewApp({ aiReady, chatReady, initialBalance }: ReviewAppProps) {
-  const session = useSessionContext();
-  const agent = useAgent();
+  const { connected, sendEvent } = useCall();
   const { resolvedTheme } = useTheme();
-  const { balance, setBalance, refresh } = useCredits(initialBalance, session.isConnected);
+  const { balance, setBalance, refresh } = useCredits(initialBalance, connected);
 
   const [accepted, setAccepted] = useState(false);
   const [view, setView] = useState<WorkspaceView>('code');
@@ -194,7 +193,7 @@ export function ReviewApp({ aiReady, chatReady, initialBalance }: ReviewAppProps
         ...(await runReviewTests(review, code, language)),
       };
       setResult(checked);
-      sendMentorEvent(session.room, {
+      sendEvent({
         type: 'code_checked',
         own: { language: label, review: describeReview(checked.review, checked.run) },
       });
@@ -251,34 +250,33 @@ export function ReviewApp({ aiReady, chatReady, initialBalance }: ReviewAppProps
     [chatReady]
   );
 
-  useMentorBridge(
-    session.room,
-    session.isConnected,
-    agent.isConnected,
-    {
-      problemId: 'own-code',
-      code: visibleCode,
-      cursorLine,
-      lastRun: lastRunForMentor,
-      own,
-    },
-    {
-      suggestLine: (line, c) => {
-        setSuggestion({ line, code: c });
-        setView('code');
-      },
-      highlightLine: showLine,
-      clearMarks: () => {
-        setSuggestion(null);
-        setHighlight(null);
-      },
-      runTests: rerunTests,
-      openProblem: () => null,
-      creditsChanged: setBalance,
-    }
-  );
-
   if (!accepted) return <SecretsNotice onAccept={() => setAccepted(true)} />;
+
+  const bridge = (
+    <MentorBridge
+      snapshot={{
+        problemId: 'own-code',
+        code: visibleCode,
+        cursorLine,
+        lastRun: lastRunForMentor,
+        own,
+      }}
+      handlers={{
+        suggestLine: (line, c) => {
+          setSuggestion({ line, code: c });
+          setView('code');
+        },
+        highlightLine: showLine,
+        clearMarks: () => {
+          setSuggestion(null);
+          setHighlight(null);
+        },
+        runTests: rerunTests,
+        openProblem: () => null,
+        creditsChanged: setBalance,
+      }}
+    />
+  );
 
   const info = (
     <div aria-live="polite" aria-busy={checking} className="h-full overflow-y-auto">
@@ -396,18 +394,21 @@ export function ReviewApp({ aiReady, chatReady, initialBalance }: ReviewAppProps
       view={view}
       onViewChange={setView}
       balance={balance}
-      onCall={session.isConnected}
+      onCall={connected}
       info={info}
       code={editor}
       mentor={
-        <MentorPanel
-          voiceReady={aiReady}
-          balance={balance}
-          onCallFailed={refresh}
-          chat={chat}
-          thingsToSay={THINGS_TO_SAY}
-          withoutCalls="You can still check your code here."
-        />
+        <>
+          <MentorPanel
+            voiceReady={aiReady}
+            balance={balance}
+            onCallFailed={refresh}
+            chat={chat}
+            thingsToSay={THINGS_TO_SAY}
+            withoutCalls="You can still check your code here."
+          />
+          {bridge}
+        </>
       }
     />
   );

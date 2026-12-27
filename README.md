@@ -263,7 +263,7 @@ web/                       Next.js app
   app/                     Landing page, /practice, /review, /dashboard, /sign-in and the API routes
   components/landing/      The sections of the first page. Their conversations are scripted.
   components/mentor/       Editor, problem, test and mentor panels
-  components/call/         The call: voice bars, microphone and hanging up
+  components/call/         The call. LiveKit's library loads from here, only when somebody can call.
   components/chat/         The text chat, and the message list that calls use too
   hooks/useMentorBridge.ts Text streams and RPC between editor and agent
   lib/brand.ts             Product name

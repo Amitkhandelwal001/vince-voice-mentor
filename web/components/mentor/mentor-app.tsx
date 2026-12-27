@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
-import { useAgent, useSessionContext } from '@livekit/components-react';
 import { PlayIcon } from '@phosphor-icons/react/dist/ssr';
+import { MentorBridge, useCall } from '@/components/call/call-provider';
 import {
   CodeEditor,
   type Highlight,
@@ -17,7 +17,6 @@ import { Workspace, type WorkspaceView } from '@/components/site/workspace';
 import { Button } from '@/components/ui/button';
 import { type SaveStatus, useAttemptSaver } from '@/hooks/useAttemptSaver';
 import { useCredits } from '@/hooks/useCredits';
-import { sendMentorEvent, useMentorBridge } from '@/hooks/useMentorBridge';
 import type { ChatHost } from '@/hooks/useMentorChat';
 import type { SavedAttempt } from '@/lib/attempts';
 import { compactRun } from '@/lib/mentor/protocol';
@@ -50,8 +49,7 @@ export function MentorApp({
   initialAttempts,
   initialBalance,
 }: MentorAppProps) {
-  const session = useSessionContext();
-  const agent = useAgent();
+  const { connected, sendEvent } = useCall();
   const { resolvedTheme } = useTheme();
 
   const [problemId, setProblemId] = useState(initialProblemId);
@@ -69,7 +67,7 @@ export function MentorApp({
     Object.fromEntries(Object.entries(initialAttempts).map(([id, a]) => [id, a.solvedAt !== null]))
   );
   const { status: saveStatus, save } = useAttemptSaver();
-  const { balance, setBalance, refresh } = useCredits(initialBalance, session.isConnected);
+  const { balance, setBalance, refresh } = useCredits(initialBalance, connected);
 
   const problem = getProblem(problemId);
   const code = codes[problemId] ?? problem.starterCode;
@@ -110,9 +108,9 @@ export function MentorApp({
       },
       { now: true }
     );
-    sendMentorEvent(session.room, { type: 'tests_run', problemId: p.id, run: compactRun(run) });
+    sendEvent({ type: 'tests_run', problemId: p.id, run: compactRun(run) });
     return run;
-  }, [session.room, save]);
+  }, [sendEvent, save]);
 
   const clearMarks = useCallback(() => {
     setSuggestion(null);
@@ -127,18 +125,18 @@ export function MentorApp({
       clearMarks();
       // Keep the address in step, so a refresh or a shared link opens the same problem.
       window.history.replaceState(null, '', `/practice?problem=${p.id}`);
-      sendMentorEvent(session.room, { type: 'problem_opened', problemId: p.id });
+      sendEvent({ type: 'problem_opened', problemId: p.id });
       return p.title;
     },
-    [session.room, clearMarks]
+    [sendEvent, clearMarks]
   );
 
   const acceptSuggestion = useCallback(() => {
     if (!suggestion) return;
     setCode(applySuggestion(latest.current.code, suggestion));
     setSuggestion(null);
-    sendMentorEvent(session.room, { type: 'suggestion_accepted', code: suggestion.code });
-  }, [suggestion, setCode, session.room]);
+    sendEvent({ type: 'suggestion_accepted', code: suggestion.code });
+  }, [suggestion, setCode, sendEvent]);
 
   const chat = useMemo<ChatHost | null>(
     () =>
@@ -155,28 +153,6 @@ export function MentorApp({
           }
         : null,
     [chatReady, openProblem]
-  );
-
-  useMentorBridge(
-    session.room,
-    session.isConnected,
-    agent.isConnected,
-    { problemId, code, cursorLine, lastRun: lastRunForMentor },
-    {
-      // On small screens, bring the editor forward so the mark is seen.
-      suggestLine: (line, c) => {
-        setSuggestion({ line, code: c });
-        setView('code');
-      },
-      highlightLine: (line, note) => {
-        setHighlight({ line, note });
-        setView('code');
-      },
-      clearMarks,
-      runTests: handleRun,
-      openProblem,
-      creditsChanged: setBalance,
-    }
   );
 
   // Dev-only hooks to rehearse editor marks without an agent:
@@ -208,16 +184,45 @@ export function MentorApp({
     return () => window.removeEventListener('keydown', onKey, true);
   }, [handleRun]);
 
+  const bridge = (
+    <MentorBridge
+      snapshot={{ problemId, code, cursorLine, lastRun: lastRunForMentor }}
+      handlers={{
+        // On small screens, bring the editor forward so the mark is seen.
+        suggestLine: (line, c) => {
+          setSuggestion({ line, code: c });
+          setView('code');
+        },
+        highlightLine: (line, note) => {
+          setHighlight({ line, note });
+          setView('code');
+        },
+        clearMarks,
+        runTests: handleRun,
+        openProblem,
+        creditsChanged: setBalance,
+      }}
+    />
+  );
+
   return (
     <Workspace
       infoLabel="Problem"
       view={view}
       onViewChange={setView}
       balance={balance}
-      onCall={session.isConnected}
+      onCall={connected}
       info={<ProblemPanel current={problem} solved={solved} onSelect={openProblem} />}
       mentor={
-        <MentorPanel voiceReady={voiceReady} balance={balance} onCallFailed={refresh} chat={chat} />
+        <>
+          <MentorPanel
+            voiceReady={voiceReady}
+            balance={balance}
+            onCallFailed={refresh}
+            chat={chat}
+          />
+          {bridge}
+        </>
       }
       code={
         <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_minmax(8.5rem,30%)]">
