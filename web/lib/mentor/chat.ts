@@ -19,18 +19,24 @@ let client: OpenAI | undefined;
 /** Reads OPENAI_API_KEY itself, and OPENAI_BASE_URL for a compatible service. */
 const openai = () => (client ??= new OpenAI({ timeout: 45_000, maxRetries: 1 }));
 
-/**
- * What went wrong, for the log: never the student's words or code. `ours` means that the key,
- * the model or the credit is the problem, so that trying again wouldn't help.
- */
-export function explainFailure(error: unknown): { ours: boolean; text: string } {
+interface Failure {
+  /** The key, the model or the credit is the problem, so trying again wouldn't help. */
+  ours: boolean;
+  /** OpenAI refused the question, so it cost nothing. */
+  free: boolean;
+  /** For the log: never the student's words or code. */
+  text: string;
+}
+
+export function explainFailure(error: unknown): Failure {
   if (error instanceof APIError) {
     return {
       ours: [401, 403, 404, 429].includes(error.status ?? 0),
+      free: error.status !== undefined,
       text: `OpenAI: ${error.status ?? 'no answer'} ${error.code ?? ''}`,
     };
   }
-  return { ours: false, text: error instanceof Error ? error.name : 'unknown' };
+  return { ours: false, free: false, text: error instanceof Error ? error.name : 'unknown' };
 }
 
 /**

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { MAX_SAVED_CODE_CHARS } from '@/lib/limits';
 
 export type SaveStatus = 'saved' | 'saving' | 'retrying' | 'too-long' | 'signed-out';
 
@@ -44,10 +45,12 @@ export function useAttemptSaver() {
       const [problemId, change] = pending.current.entries().next().value!;
       pending.current.delete(problemId);
 
-      const response = await put(problemId, change).catch(() => null);
+      // Checked here too, because a browser doesn't even send very long code with `keepalive`.
+      const tooLong = change.code.length > MAX_SAVED_CODE_CHARS;
+      const response = tooLong ? null : await put(problemId, change).catch(() => null);
       if (response?.ok) continue;
 
-      if (response?.status === 413) {
+      if (tooLong || response?.status === 413) {
         // Sending it again won't help. The next edit tries again.
         result = 'too-long';
       } else {

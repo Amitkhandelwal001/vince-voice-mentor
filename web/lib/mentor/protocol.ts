@@ -133,6 +133,7 @@ export const toChatRequest = (messages: ChatMessage[], editor: EditorForChat): C
 /** Returns null for anything that our own page wouldn't send. */
 export function parseChatRequest(body: unknown): ChatRequest | null {
   if (!isObject(body) || !Array.isArray(body.messages)) return null;
+  if (body.messages.length > CHAT_LIMITS.messages) return null;
   const editor = parseEditor(body.editor);
   const messages: ChatMessage[] = [];
   for (const m of body.messages) {
@@ -142,7 +143,6 @@ export function parseChatRequest(body: unknown): ChatRequest | null {
     messages.push({ role: m.role, text: m.text, ...(line && { line }) });
   }
   if (!editor || messages.at(-1)?.role !== 'student') return null;
-  if (messages.length > CHAT_LIMITS.messages) return null;
   return { messages, editor };
 }
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { guessLanguage, parseReview, toRunnableScript } from './review.ts';
+import { parseReview } from './review-model.ts';
+import { guessLanguage, toRunnableScript } from './review.ts';
 
 const check = { good: true, note: 'ok' };
 const GOOD = {
@@ -93,4 +94,11 @@ test('guesses the language', () => {
   };
   for (const [language, code] of Object.entries(samples))
     assert.equal(guessLanguage(code), language);
+  assert.equal(guessLanguage('class Cart\n  def total\n    1\n  end\nend'), 'ruby');
+});
+test('guesses quickly, however much is pasted', () => {
+  const start = Date.now();
+  guessLanguage(Array.from({ length: 20_000 }, (_, i) => `def v${i} = load(${i})`).join('\n'));
+  guessLanguage('plain words without any code in them\n'.repeat(20_000));
+  assert.ok(Date.now() - start < 300);
 });

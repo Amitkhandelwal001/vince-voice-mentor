@@ -617,7 +617,10 @@ interface Reply {
 /** Runs a solution exactly as the browser does, through the code of the worker. */
 function run(problem: Problem, solution: Solution) {
   let reply!: Reply;
-  const self = { onmessage: (_: unknown) => {}, postMessage: (data: Reply) => (reply = data) };
+  const self = {
+    onmessage: (() => {}) as (event: unknown) => void,
+    postMessage: (data: Reply) => (reply = data),
+  };
   new Function('self', WORKER_SOURCE)(self);
   const helpers = `const SOLUTIONS = { 'word-ladder': ${SOLUTIONS['word-ladder']} };`;
   self.onmessage({

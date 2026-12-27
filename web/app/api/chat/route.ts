@@ -41,9 +41,10 @@ export async function POST(request: Request) {
     // Wait for the first piece, so that a wrong key or a full quota gets a real error.
     first = await events.next();
   } catch (error) {
-    await use.undo();
+    // Stopping early doesn't make it free: OpenAI has read the question by then.
     if (request.signal.aborted) return new NextResponse(null, { status: 499 });
-    const { ours, text } = explainFailure(error);
+    const { ours, free, text } = explainFailure(error);
+    if (free) await use.undo();
     console.error('Chat failed:', text);
     return refuse(ours ? 'unavailable' : 'failed', ours ? 503 : 502);
   }

@@ -212,7 +212,7 @@ When the last voice minute is used up, the call panel turns into a text chat, on
 
 - **The same mentor.** It sees the code, the cursor and the last test run, climbs the same hint ladder, and can highlight a line, suggest one line or open a problem. Its rules are in [`web/lib/mentor/instructions.ts`](web/lib/mentor/instructions.ts). If you change a rule for the voice mentor in `agent/src/agent.py`, change it there too.
 - **No solutions.** The rules tell the model to stay a mentor, and the server doesn't rely on it: [`web/lib/mentor/guard.ts`](web/lib/mentor/guard.ts) checks every sentence and stops an answer at the first new code. Code only comes as a suggested line. The first one is free, each further one needs a line that the student wrote, and three are the most in one chat.
-- **Limits.** 15 messages a day for each student. An answer that fails doesn't count.
+- **Limits.** 15 messages a day for each student. A message that OpenAI refuses doesn't count, but an answer that you stop does.
 - **Private.** The server looks for keys and passwords before it sends anything. Messages and code aren't stored or logged, and the request asks OpenAI not to store them either (`store: false`).
 
 ## Credits for calls
@@ -276,7 +276,8 @@ web/                       Next.js app
   lib/users.ts             New users and their welcome credits
   lib/problems/            Problems and test cases, by difficulty
   lib/runner.ts            Test runner
-  lib/review.ts            What a check of the student's own code asks and returns
+  lib/review.ts            The result of a check, and what the browser does with the code
+  lib/review-model.ts      What a check asks the model, and how its answer is read
   lib/secrets.ts           Finds keys and passwords before code is sent
   prisma/                  Database schema and migrations
 ```

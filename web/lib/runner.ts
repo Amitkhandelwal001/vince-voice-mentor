@@ -28,13 +28,17 @@ export const WORKER_SOURCE = `
 self.onmessage = (e) => {
   const { code, functionName, tests, compare } = e.data;
   const fmt = (v) => { try { return JSON.stringify(v); } catch { return String(v); } };
+  // For comparing: {a, b} and {b, a} are the same object.
+  const sorted = (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((x) => [x, v[x]])) : v;
+  const same = (a, b) => { if (fmt(a) === fmt(b)) return true; try { return JSON.stringify(a, sorted) === JSON.stringify(b, sorted); } catch { return false; } };
+  const messageOf = (err) => { const s = err && err.message ? String(err.message) : String(err); return s.length > 300 ? s.slice(0, 297) + '…' : s; };
   // Long values are cut for the screen only: the comparison uses all of them.
   const show = (v) => { const s = fmt(v); return s && s.length > 160 ? s.slice(0, 157) + '…' : s; };
   // Two long lists can look the same after the cut. Then say where they differ.
   const showActual = (v, expected) => {
     if (show(v) !== show(expected) || !Array.isArray(v) || !Array.isArray(expected)) return show(v);
     if (v.length !== expected.length) return 'a list of ' + v.length + ' values, not ' + expected.length;
-    const i = expected.findIndex((x, k) => fmt(x) !== fmt(v[k]));
+    const i = expected.findIndex((x, k) => !same(x, v[k]));
     return i < 0 ? show(v) : show(v[i]) + ' at index ' + i + ', where ' + show(expected[i]) + ' belongs';
   };
   const byText = (a, b) => { const x = fmt(a), y = fmt(b); return x < y ? -1 : x > y ? 1 : 0; };
@@ -49,7 +53,7 @@ self.onmessage = (e) => {
   try {
     fn = new Function(code + '\\n;return typeof ' + functionName + " === 'function' ? " + functionName + ' : undefined;')();
   } catch (err) {
-    self.postMessage({ fatalError: 'Code does not compile: ' + (err && err.message ? err.message : String(err)) });
+    self.postMessage({ fatalError: 'Code does not compile: ' + messageOf(err) });
     return;
   }
   if (typeof fn !== 'function') {
@@ -61,10 +65,10 @@ self.onmessage = (e) => {
     try {
       const args = JSON.parse(JSON.stringify(t.args));
       const actual = fn(...args);
-      const passed = fmt(norm(actual)) === fmt(norm(t.expected));
+      const passed = same(norm(actual), norm(t.expected));
       return { index, passed, input, expected: show(t.expected), actual: actual === undefined ? 'undefined' : passed ? show(actual) : showActual(actual, t.expected) };
     } catch (err) {
-      return { index, passed: false, input, expected: show(t.expected), actual: 'error', error: err && err.message ? err.message : String(err) };
+      return { index, passed: false, input, expected: show(t.expected), actual: 'error', error: messageOf(err) };
     }
   });
   self.postMessage({ results });

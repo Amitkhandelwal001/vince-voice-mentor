@@ -15,7 +15,7 @@ const LINKS = [
   { href: '/dashboard', label: 'Progress' },
 ];
 
-/** `children` sits on the right: the call timer today, the credit balance in Phase 4. */
+/** `children` sits on the right, for example the minutes that are left. */
 export function SiteHeader({ children }: { children?: ReactNode }) {
   const pathname = usePathname();
 

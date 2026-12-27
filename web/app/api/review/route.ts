@@ -1,15 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getUserId } from '@/lib/auth';
 import { countUse } from '@/lib/daily-limit';
-import { askForJson } from '@/lib/inference';
+import { NotAsked, askForJson } from '@/lib/inference';
 import { MAX_REVIEW_CHARS, REVIEWS_PER_DAY } from '@/lib/limits';
-import {
-  LANGUAGES,
-  REVIEW_INSTRUCTIONS,
-  REVIEW_SCHEMA,
-  numberedCode,
-  parseReview,
-} from '@/lib/review';
+import { LANGUAGES, numberedCode } from '@/lib/review';
+import { REVIEW_INSTRUCTIONS, REVIEW_SCHEMA, parseReview } from '@/lib/review-model';
 import { findSecrets } from '@/lib/secrets';
 
 export const maxDuration = 60;
@@ -46,8 +41,8 @@ export async function POST(request: Request) {
     return NextResponse.json(review, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('Code review failed:', error instanceof Error ? error.message : 'unknown');
-    // A check that gave no result doesn't count.
-    await use.undo();
+    // An answer that we can't use still counts: it cost the same, and the code can cause it.
+    if (error instanceof NotAsked) await use.undo();
     return refuse('failed', 502);
   }
 }

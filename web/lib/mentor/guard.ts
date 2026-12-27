@@ -14,7 +14,8 @@ export const REDIRECT =
 const MAX_SNIPPET = 60;
 
 const squash = (code: string) => code.replace(/[\s;`]/g, '');
-const withoutStrings = (code: string) => code.replace(/(["'])(?:\\.|(?!\1).)*\1/g, '0');
+// A backslash may only match in one way. With two, a row of them would take forever.
+const withoutStrings = (code: string) => code.replace(/(["'])(?:\\.|(?!\1)[^\\\n])*\1/g, '0');
 
 /** `nums = [3, 3], target = 6` is an example, not a solution. */
 function isPlainValue(code: string): boolean {

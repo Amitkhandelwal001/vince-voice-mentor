@@ -9,7 +9,7 @@ export type Refusal = 'limit' | 'site-limit';
 
 /**
  * Counts one use, unless the user has had `limit` of this kind in the last 24 hours, or all
- * users together have reached the site's limit. Call `undo` if the use came to nothing.
+ * users together have reached the site's limit. Call `undo` if the use cost nothing.
  */
 export async function countUse(
   userId: string,

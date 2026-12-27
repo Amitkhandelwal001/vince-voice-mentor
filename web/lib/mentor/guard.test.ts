@@ -106,3 +106,10 @@ test('a whole solution on one line may not', () => {
   ];
   for (const line of lines) assert.notEqual(refuseLine(line, EMPTY), null, line);
 });
+
+test('a row of backslashes doesn’t block the server', () => {
+  const start = Date.now();
+  createGuard(EMPTY).push(`Look at \`"${'\\'.repeat(2000)}\` here. `);
+  refuseLine(`x = '${'\\'.repeat(90)}`, EMPTY);
+  assert.ok(Date.now() - start < 200);
+});

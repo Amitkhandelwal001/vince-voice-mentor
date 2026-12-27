@@ -77,8 +77,9 @@ export function MentorApp({
   const lastRunForMentor = useMemo(() => compactRun(lastRun), [lastRun]);
 
   // Refs give RPC handlers the latest state without re-registering them.
-  const latest = useRef({ problem, code, cursorLine, lastRun: lastRunForMentor });
-  latest.current = { problem, code, cursorLine, lastRun: lastRunForMentor };
+  const latest = useRef({ problem, code, codes, cursorLine, lastRun: lastRunForMentor });
+  latest.current = { problem, code, codes, cursorLine, lastRun: lastRunForMentor };
+  const newestRun = useRef(0);
 
   const setCode = useCallback(
     (value: string) => {
@@ -90,15 +91,23 @@ export function MentorApp({
 
   const handleRun = useCallback(async () => {
     const { problem: p, code: c } = latest.current;
+    const id = ++newestRun.current;
     setRunning(true);
     const run = await runTests(p, c);
+    if (id === newestRun.current) setRunning(false);
+    // The student has fixed the code and run it again meanwhile: that result counts.
+    else if (latest.current.problem.id === p.id) return run;
     setRuns((prev) => ({ ...prev, [p.id]: run }));
-    setRunning(false);
     const passedAll = !run.fatalError && run.passed === run.total;
     if (passedAll) setSolved((prev) => ({ ...prev, [p.id]: true }));
     save(
       p.id,
-      { code: c, run: { passed: run.passed, total: run.total }, solved: passedAll },
+      {
+        // A run can take seconds. What was typed during it must not be lost.
+        code: latest.current.codes[p.id] ?? c,
+        run: { passed: run.passed, total: run.total },
+        solved: passedAll,
+      },
       { now: true }
     );
     sendMentorEvent(session.room, { type: 'tests_run', problemId: p.id, run: compactRun(run) });
@@ -192,7 +201,7 @@ export function MentorApp({
         // Capture phase + stopPropagation keeps Monaco from also inserting a line.
         e.preventDefault();
         e.stopPropagation();
-        void handleRun();
+        if (!e.repeat) void handleRun();
       }
     };
     window.addEventListener('keydown', onKey, true);

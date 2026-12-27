@@ -367,6 +367,7 @@ class Mentor(Agent):
         try:
             await self._call_editor("mentor.openProblem", {"problemId": problem_id})
         except Exception as e:
+            self.expecting_tool_event.discard("problem_opened")
             logger.info("open_problem unavailable: %s", e)
         self.state.switch_problem(problem_id)
         return f"Opened {PROBLEMS[problem_id].title}. Ask them to read it and restate it in their own words."

@@ -5,6 +5,9 @@ const GATEWAY = process.env.LIVEKIT_INFERENCE_URL || 'https://agent-gateway.live
 const MODEL = process.env.REVIEW_LLM || 'google/gemini-3.5-flash';
 const TIMEOUT_MS = 50_000;
 
+/** The model didn't take the question, so it cost nothing. */
+export class NotAsked extends Error {}
+
 /**
  * Asks a model for an answer in a fixed JSON format, through LiveKit Inference: the same
  * keys and the same bill as the calls. Throws if there is no usable answer.
@@ -40,7 +43,7 @@ export async function askForJson(
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   // The body of an error may repeat the input, so only the status is passed on.
-  if (!response.ok) throw new Error(`The model answered with HTTP ${response.status}`);
+  if (!response.ok) throw new NotAsked(`The model answered with HTTP ${response.status}`);
   const answer = await response.json();
   try {
     return JSON.parse(answer.choices[0].message.content);
