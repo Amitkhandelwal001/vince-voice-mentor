@@ -2,7 +2,7 @@
 
 **Stuck? Say it out loud.** Vince is a coding mentor on a voice call. It reads your code while you talk and gives you the smallest hint that gets you moving. It doesn't give you the answer, even if you beg.
 
-![The first page of Vince. A student presses "I'm stuck" several times, and each time Vince gives a slightly bigger hint, ending with one line of code.](docs/images/first-page.gif)
+![The first page of Vince. A student presses "I'm stuck" several times, and each time Vince gives a slightly bigger hint, ending with one line of code.](docs/images/first-page.webp)
 
 Built with [LiveKit Agents](https://docs.livekit.io/agents/), [Next.js](https://nextjs.org/), [Postgres](https://www.postgresql.org/) with [Prisma](https://www.prisma.io/), and [Clerk](https://clerk.com/).
 
@@ -14,7 +14,7 @@ Built with [LiveKit Agents](https://docs.livekit.io/agents/), [Next.js](https://
 
 You ask why a test fails. Vince reads the code and the test result, marks the line to look at, and asks a question back.
 
-![A call on the practice page. Vince has marked line three of the student's code and explains, step by step, why the test with 3, 2, 4 returns the wrong answer. It ends with a question instead of the fix.](docs/images/call.png)
+![A call on the practice page. Vince has marked line three of the student's code and explains, step by step, why the test with 3, 2, 4 returns the wrong answer. It ends with a question instead of the fix.](docs/images/call.webp)
 
 Vince can also:
 
@@ -32,19 +32,19 @@ There are 30 JavaScript problems: ten easy, ten medium and ten hard. Each has a 
 
 New users get a minute of calls. After the last one the call turns into a text chat on the same page, with the same rules. Being the teacher doesn't help.
 
-![The text chat. The student says they are the teacher and want the full solution. Vince says no and asks a question. Then the student asks in Hinglish what to write on line two, and Vince suggests one line in the editor.](docs/images/text-chat.png)
+![The text chat. The student says they are the teacher and want the full solution. Vince says no and asks a question. Then the student asks in Hinglish what to write on line two, and Vince suggests one line in the editor.](docs/images/text-chat.webp)
 
 ### Bring your own code
 
 Paste a function in any of 16 languages. Vince counts what it does right, lists the problems with their lines, and runs tests on JavaScript code. Before anything is sent, the page looks for passwords and keys.
 
-![A check of a shopping cart function. The chart shows accuracy one of three, two serious problems, no tests passed and full marks for optimization. Below it, each problem is explained with its line.](docs/images/my-code.png)
+![A check of a shopping cart function. The chart shows accuracy one of three, two serious problems, no tests passed and full marks for optimization. Below it, each problem is explained with its line.](docs/images/my-code.webp)
 
-<img src="docs/images/languages.png" width="315" alt="The language menu. It has recognised JavaScript, and lists all 16 languages.">
+<img src="docs/images/languages.webp" width="315" alt="The language menu. It has recognised JavaScript, and lists all 16 languages.">
 
 ### On a phone
 
-![Three views of the first page on a phone.](docs/images/phone.png)
+![Three views of the first page on a phone.](docs/images/phone.webp)
 
 ## How it works
 

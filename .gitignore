@@ -1,13 +1,9 @@
-# Presentation for the video: kept out of git
-presentation/
-
-# Local secrets and tooling
+# Settings with keys. Only the examples belong here.
 .env*
 !.env.example
+!.env.deploy.example
+*.pem
+*.key
+
+*.log
 .DS_Store
-
-# Local editor and preview config
-.claude/
-
-# Private video plan and sponsor notes
-PLAN.md

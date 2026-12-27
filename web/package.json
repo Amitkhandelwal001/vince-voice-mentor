@@ -1,5 +1,5 @@
 {
-  "name": "agent-starter-react",
+  "name": "vince-web",
   "version": "0.1.0",
   "private": true,
   "engines": {
@@ -13,7 +13,6 @@
     "test": "node --test \"lib/**/*.test.ts\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "shadcn:install": "pnpm dlx shadcn@latest add --yes @agents-ui/all && pnpm format",
     "postinstall": "prisma generate",
     "db:dev": "prisma dev --name vince --db-port 51314 --shadow-db-port 51315",
     "db:migrate": "prisma migrate dev",
