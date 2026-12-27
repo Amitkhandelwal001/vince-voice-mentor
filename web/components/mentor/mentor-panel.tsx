@@ -128,10 +128,10 @@ export const MentorPanel = memo(function MentorPanel({
         <BrandMark level={0} className="h-10 self-start" />
         <div className="space-y-2">
           <h2 className="font-display text-2xl leading-tight font-bold">
-            You’ve used all your minutes
+            There are no minutes left
           </h2>
           <p className="text-muted-foreground max-w-prose text-sm leading-6">
-            {APP_NAME} can’t take calls until you have more. {withoutCalls}
+            {APP_NAME} can’t take calls right now. {withoutCalls}
           </p>
         </div>
       </div>

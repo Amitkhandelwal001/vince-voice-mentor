@@ -69,7 +69,14 @@ export type ChatEvent =
   /** The answer broke off. What came before it is still good. */
   | { type: 'error' };
 
-export type ChatError = 'signed-out' | 'invalid' | 'secret' | 'limit' | 'unavailable' | 'failed';
+export type ChatError =
+  | 'signed-out'
+  | 'invalid'
+  | 'secret'
+  | 'limit'
+  | 'site-limit'
+  | 'unavailable'
+  | 'failed';
 
 type Fields = Record<string, unknown>;
 const isObject = (v: unknown): v is Fields =>

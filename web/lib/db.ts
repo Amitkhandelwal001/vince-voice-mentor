@@ -28,12 +28,17 @@ export function db(): PrismaClient {
 
 export type Tx = Prisma.TransactionClient;
 
+/** Any number that nothing else in this database uses for an advisory lock. */
+const LIMITS_LOCK = 20261227;
+
 /**
- * Makes everything that counts or spends for one user run one after the other, until the
- * transaction ends. Without it, two calls could both see the last credit and use it.
+ * Makes everything that counts or spends run one after the other, until the transaction ends.
+ * Without it, two calls could both see the last minute and use it, whether it is the user's
+ * own or the last one for the whole site. Returns false if there is no such user.
  */
-export async function lockUser(tx: Tx, userId: string): Promise<boolean> {
+export async function lockLimits(tx: Tx, userId: string): Promise<boolean> {
   const rows = await tx.$queryRaw<{ id: string }[]>`
-    SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    SELECT id, pg_advisory_xact_lock(${LIMITS_LOCK}::bigint)::text
+    FROM users WHERE id = ${userId} FOR UPDATE`;
   return rows.length === 1;
 }

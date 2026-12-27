@@ -17,6 +17,10 @@ const QUESTIONS = [
     a: `The call turns into a text chat, on the same page. ${APP_NAME} still sees your code, and you can send ${CHAT_MESSAGES_PER_DAY} messages a day.`,
   },
   {
+    q: 'Why do I see no minutes, or so few?',
+    a: `This is a demo on small plans, and all visitors share its call minutes. When they’re gone for the day, everybody gets the text chat.`,
+  },
+  {
     q: 'Which languages can I use?',
     a: `The practice problems are in JavaScript. Under “My code” you can check ${LANGUAGES.length} languages. Tests only run for JavaScript there.`,
   },

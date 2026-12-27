@@ -52,6 +52,8 @@ const ERRORS: Record<string, string> = {
   secret: 'This code seems to hold a password or key. Remove it, then check again.',
   'not-code': 'This doesn’t look like code. Paste a function, a class or a script.',
   limit: `You’ve used today’s ${REVIEWS_PER_DAY} checks. You can check code again tomorrow.`,
+  'site-limit':
+    'This is a small demo, and all visitors together have used up its checks for now. Try again tomorrow.',
   unavailable: 'Checks need LiveKit keys. Add them to web/.env.local, then restart.',
 };
 const FAILED = 'The check didn’t finish. Your code is still here: try again in a moment.';

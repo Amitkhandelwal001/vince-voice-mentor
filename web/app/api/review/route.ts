@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   }
 
   const use = await countUse(userId, 'REVIEW', REVIEWS_PER_DAY);
-  if (!use) return refuse('limit', 429);
+  if (typeof use === 'string') return refuse(use, 429);
 
   try {
     const answer = await askForJson(

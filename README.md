@@ -30,7 +30,7 @@ There are 30 JavaScript problems: ten easy, ten medium and ten hard. Each has a 
 
 ### No minutes left? Write instead
 
-New users get 10 minutes of calls. After the last one the call turns into a text chat on the same page, with the same rules. Being the teacher doesn't help.
+New users get 2 minutes of calls. After the last one the call turns into a text chat on the same page, with the same rules. Being the teacher doesn't help.
 
 ![The text chat. The student says they are the teacher and want the full solution. Vince says no and asks a question. Then the student asks in Hinglish what to write on line two, and Vince suggests one line in the editor.](docs/images/text-chat.png)
 
@@ -201,7 +201,7 @@ On the **My code** page (`/review`) a student pastes any code and gets a small c
 - **Secrets first.** The page asks the student to remove passwords and keys. [`web/lib/secrets.ts`](web/lib/secrets.ts) also looks for them: in the browser before anything is sent, and again on the server. It can't find every secret.
 - **Scores are counts, not opinions.** Accuracy is how many of the things that the code should do it does. Optimization is how many of four fixed questions get a yes. The model that answers them can be wrong, and the page says so.
 - **Tests really run** for JavaScript, in a hidden frame without network access or cookies. For other languages there are no test results.
-- **Nothing is saved**, except that a check happened: there is a limit of 20 a day. A check costs about half a cent, and doesn't use call minutes.
+- **Nothing is saved**, except that a check happened: there is a limit of 3 a day. A check costs about half a cent, and doesn't use call minutes.
 - On a call, Vince sees this code and the result, and can talk about it.
 
 Set `REVIEW_LLM` in `web/.env.local` to use another model for the check.
@@ -212,7 +212,7 @@ When the last voice minute is used up, the call panel turns into a text chat, on
 
 - **The same mentor.** It sees the code, the cursor and the last test run, climbs the same hint ladder, and can highlight a line, suggest one line or open a problem. Its rules are in [`web/lib/mentor/instructions.ts`](web/lib/mentor/instructions.ts). If you change a rule for the voice mentor in `agent/src/agent.py`, change it there too.
 - **No solutions.** The rules tell the model to stay a mentor, and the server doesn't rely on it: [`web/lib/mentor/guard.ts`](web/lib/mentor/guard.ts) checks every sentence and stops an answer at the first new code. Code only comes as a suggested line. The first one is free, each further one needs a line that the student wrote, and three are the most in one chat.
-- **Limits.** 50 messages a day for each student, in [`web/lib/limits.ts`](web/lib/limits.ts). An answer that fails doesn't count.
+- **Limits.** 15 messages a day for each student. An answer that fails doesn't count.
 - **Private.** The server looks for keys and passwords before it sends anything. Messages and code aren't stored or logged, and the request asks OpenAI not to store them either (`store: false`).
 
 ## Credits for calls
@@ -220,6 +220,7 @@ When the last voice minute is used up, the call panel turns into a text chat, on
 - The agent asks the web app's server at the start of every minute. The server takes one credit and answers continue or stop. At zero, Vince says goodbye and closes the room.
 - `credit_ledger` is append-only, and the balance is the sum of its rows. The database refuses to change or delete a row. To correct a mistake, add a new one.
 - A retry can't charge a minute twice, and two calls can't spend the same credit.
+- A user's balance is never more than what the whole site has left. See [Limits](#limits).
 - If the agent can't reach the server, the call ends after at most one unpaid minute.
 - The welcome credits need a verified email, and one mailbox gets them once.
 
@@ -229,6 +230,20 @@ Give minutes to a user, or take them back with a negative number:
 cd web
 pnpm credits:grant someone@example.com 30 "Helped with testing"
 ```
+
+## Limits
+
+The defaults keep a public demo inside LiveKit's free plan, which has $2.50 a month for models. That is about 60 minutes of calls.
+
+| | Each person | Everybody together |
+|---|---|---|
+| Calls | 2 minutes, once | 5 minutes in 24 hours, 40 in 30 days |
+| Checks of your own code | 3 in 24 hours | 10 in 24 hours, 100 in 30 days |
+| Chat messages | 15 in 24 hours | 300 in 24 hours, 3,000 in 30 days |
+
+- When the minutes for everybody are gone, calls end and the text chat takes over, as for a user without minutes. The next day it opens again.
+- The limits for a person are in [`web/lib/limits.ts`](web/lib/limits.ts), and those for everybody in [`web/lib/site-limits.ts`](web/lib/site-limits.ts). `VOICE_MINUTES_PER_DAY` and `VOICE_MINUTES_PER_MONTH` in the web app's settings change the minutes without a change to the code.
+- The free plan stops when its credit is used up, and doesn't charge you. For the chat, set a monthly budget in your OpenAI account too.
 
 ## Measure the cost of a session
 
@@ -256,6 +271,7 @@ web/                       Next.js app
   lib/attempts.ts          Reads and writes saved work
   lib/credits.ts           The balance, and charging a minute
   lib/daily-limit.ts       Counts chat messages and code checks
+  lib/site-limits.ts       What all visitors together may use
   lib/mentor/              The text chat: its rules, tools and the request to OpenAI
   lib/users.ts             New users and their welcome credits
   lib/problems/            Problems and test cases, by difficulty

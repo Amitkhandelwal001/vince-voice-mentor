@@ -15,6 +15,8 @@ const ERRORS: Record<ChatError, string> = {
   secret:
     'Your code or message seems to hold a password or key, so it wasn’t sent. Remove it and try again.',
   limit: `You’ve sent today’s ${CHAT_MESSAGES_PER_DAY} messages. You can write again tomorrow.`,
+  'site-limit':
+    'This is a small demo, and all visitors together have used it up for now. Try again tomorrow.',
   unavailable: `${APP_NAME} can’t chat right now. Your code is safe, and the tests still run.`,
   failed: 'The answer broke off. Try again in a moment.',
 };
@@ -22,7 +24,7 @@ const ERRORS: Record<ChatError, string> = {
 const WELCOME: ListedMessage = {
   id: 'welcome',
   role: 'mentor',
-  text: 'Your voice minutes are used up, so let’s carry on in writing. I can still see your code and your tests. Where are you stuck?',
+  text: 'There are no voice minutes left right now, so let’s carry on in writing. I can still see your code and your tests. Where are you stuck?',
 };
 
 const AFTER_CALL: ListedMessage = {

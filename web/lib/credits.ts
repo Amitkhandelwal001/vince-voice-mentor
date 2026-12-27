@@ -1,26 +1,36 @@
 import 'server-only';
-import { type Tx, db, lockUser } from '@/lib/db';
+import { type Tx, db, lockLimits } from '@/lib/db';
 import type { CallEnd } from '@/lib/generated/prisma/enums';
+import { SITE_LIMITS } from '@/lib/site-limits';
 
-export async function getBalance(userId: string, client: Tx = db()): Promise<number> {
-  const { _sum } = await client.creditEntry.aggregate({
-    where: { userId },
-    _sum: { change: true },
-  });
-  return _sum.change ?? 0;
+/**
+ * The minutes that a user can still talk, and those spent on calls so far. When the site has
+ * fewer minutes left for everybody than the user has, the smaller number counts. So calls end,
+ * and the pages switch to the text chat, in the same way for both reasons.
+ */
+export async function getMinutes(
+  userId: string,
+  client: Tx = db()
+): Promise<{ balance: number; used: number }> {
+  const [{ own, used, day, month }] = await client.$queryRaw<
+    { own: number; used: number; day: number; month: number }[]
+  >`
+    SELECT
+      coalesce(sum(change) FILTER (WHERE user_id = ${userId}), 0)::int AS own,
+      (count(*) FILTER (WHERE user_id = ${userId} AND reason = 'VOICE_MINUTE'))::int AS used,
+      (count(*) FILTER (
+        WHERE reason = 'VOICE_MINUTE' AND created_at >= now() - interval '24 hours'
+      ))::int AS day,
+      (count(*) FILTER (
+        WHERE reason = 'VOICE_MINUTE' AND created_at >= now() - interval '30 days'
+      ))::int AS month
+    FROM credit_ledger
+    WHERE user_id = ${userId} OR created_at >= now() - interval '30 days'`;
+  const site = Math.min(SITE_LIMITS.VOICE.day - day, SITE_LIMITS.VOICE.month - month);
+  return { balance: Math.min(own, Math.max(0, site)), used };
 }
 
-/** The minutes that are left, and those spent on calls so far: both from one query. */
-export async function getMinutes(userId: string): Promise<{ balance: number; used: number }> {
-  const rows = await db().creditEntry.groupBy({
-    by: ['reason'],
-    where: { userId },
-    _sum: { change: true },
-  });
-  const sum = (entries: typeof rows) => entries.reduce((n, r) => n + (r._sum.change ?? 0), 0);
-  // Subtracting from 0 keeps an unused account at 0 instead of -0.
-  return { balance: sum(rows), used: 0 - sum(rows.filter((r) => r.reason === 'VOICE_MINUTE')) };
-}
+export const getBalance = async (userId: string) => (await getMinutes(userId)).balance;
 
 export type ChargeResult =
   | { action: 'continue'; balance: number; minutesCharged: number }
@@ -38,12 +48,12 @@ export async function chargeMinute(
   minute: number
 ): Promise<ChargeResult> {
   return db().$transaction(async (tx) => {
-    if (!(await lockUser(tx, userId))) throw new ChargeError('Unknown user');
+    if (!(await lockLimits(tx, userId))) throw new ChargeError('Unknown user');
 
     let call = await tx.voiceSession.findUnique({ where: { roomName } });
     if (call && call.userId !== userId) throw new ChargeError('This room has another user');
 
-    const balance = await getBalance(userId, tx);
+    const { balance } = await getMinutes(userId, tx);
     if (call?.endedAt) return { action: 'stop', reason: call.endReason ?? 'ERROR', balance };
 
     const charged = call?.minutesCharged ?? 0;

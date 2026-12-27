@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   if (findSecrets(written).some((s) => s.certain)) return refuse('secret', 422);
 
   const use = await countUse(userId, 'CHAT', CHAT_MESSAGES_PER_DAY);
-  if (!use) return refuse('limit', 429);
+  if (typeof use === 'string') return refuse(use, 429);
 
   const events = answer(chat, userId, request.signal);
   let first: IteratorResult<ChatEvent>;

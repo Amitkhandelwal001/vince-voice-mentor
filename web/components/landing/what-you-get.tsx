@@ -7,7 +7,7 @@ const BARS = [
   { count: REVIEWS_PER_DAY, what: 'checks of your own code, every day' },
   { count: PROBLEMS.length, what: 'problems to practise on, with tests' },
   { count: CHAT_MESSAGES_PER_DAY, what: 'chat messages a day, once the minutes are gone' },
-];
+].sort((a, b) => a.count - b.count);
 const TALLEST = Math.max(...BARS.map((bar) => bar.count));
 /** The part of a column that its bar may fill. The rest is for the number on top. */
 const ROOM = 0.78;
